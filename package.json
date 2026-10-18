@@ -1,0 +1,1 @@
+{"name":"ancient-umbrella-museum","private":true,"type":"module","scripts":{"dev":"node server.mjs","start":"node server.mjs","check":"node --check server.mjs && node --check src/data.js && node --check src/umbrella.js && node --check src/main.js"}}

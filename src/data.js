@@ -1,0 +1,13 @@
+export const patterns=['牡丹','西湖','墨梅','缠枝莲','仙鹤流云','五蝠捧寿','雨竹','云雷纹'];
+const heritage='https://www.ihchina.cn/art/detail/id/14579.html';
+const silk='https://www.ihchina.cn/project_details/14578/';
+export const umbrellas=[
+ {id:'sichuan',name:'川渝油纸伞',short:'以分水伞为代表，竹木与皮纸相合。',badge:'地域工艺',ribs:32,length:1.7,rise:.24,shaft:2.8,pattern:0,tint:'#fff3d4',description:'以四川泸州分水油纸伞为代表，选用竹材、木材、皮纸与桐油，经糊纸、穿线、上油等多道工序制成。伞面兼具诗画装饰，既可遮阳挡雨，也用于当地婚庆等民俗活动。',tags:['竹木作骨','皮纸为面','桐油润纸'],source:'中国非物质文化遗产网 · 油纸伞制作技艺',url:heritage},
+ {id:'jiangnan',name:'江南绸伞',short:'以西湖绸伞为代表，竹骨绸面绘山水。',badge:'地域工艺',ribs:24,length:1.65,rise:.13,shaft:2.6,pattern:1,tint:'#fff9eb',description:'以杭州西湖绸伞为代表，使用淡竹与丝绸制作，伞面以刷花、彩绘或刺绣装饰。西湖风景、花鸟等题材与轻盈的伞形相映，兼有日用与艺术欣赏价值。绸伞的面料与油纸伞不同。',tags:['淡竹伞骨','丝绸伞面','山水入画'],source:'中国非物质文化遗产网 · 西湖绸伞',url:silk},
+ {id:'huizhou',name:'徽州墨伞',short:'主题设计：墨梅留白，素雅清淡。',badge:'主题设计',ribs:28,length:1.6,rise:.2,shaft:2.65,pattern:2,tint:'#e7e0cc',description:'本馆以“徽州墨伞”命名这一水墨主题设计，用墨梅、浅色纸面与留白营造素雅意境。此名称沿用展陈主题，暂未确认其为独立的传统伞种；模型形态与纹样属于艺术演绎。',tags:['水墨意境','疏枝留白','艺术演绎'],source:'项目展陈主题 · 不作为独立历史伞种认定'},
+ {id:'offering',name:'佛前供伞',short:'取意佛教宝伞，以莲纹表达庄重。',badge:'礼俗主题',ribs:24,length:1.65,rise:.62,shaft:3,pattern:3,tint:'#ffe6a6',description:'宝伞是佛教八吉祥中的一种，在相关宗教艺术中具有象征意义。本馆以端庄伞形与连续莲纹呈现“佛前供伞”主题；它是对宝伞意象的设计表达，并非特定供器的复原。',tags:['宝伞意象','连续莲纹','庄重构图'],source:'故宫博物院 · 八宝',url:'https://www.dpm.org.cn/lemmas/239972.html'},
+ {id:'ceremony',name:'官礼用伞',short:'取意传统仪仗，呈现伞盖的礼仪用途。',badge:'礼仪主题',ribs:16,length:1.9,rise:.37,shaft:3.3,pattern:4,tint:'#fff0c4',description:'伞盖在传统礼仪中也承担仪仗功能，相关文献记载了帝王与官员出行使用伞盖的情形。本馆以较粗伞骨和舒展比例表现仪仗气度；具体制度随时代与身份而异，不以本模型对应某一品级。',tags:['仪仗用途','舒展比例','礼仪意象'],source:'中国非物质文化遗产网 · 伞制作技艺',url:silk},
+ {id:'wedding',name:'婚俗喜伞',short:'取意婚庆用伞，红色寄托祝愿。',badge:'民俗主题',ribs:32,length:1.65,rise:.22,shaft:2.7,pattern:5,tint:'#ffd1b6',description:'油纸伞在部分地区的婚庆活动中使用，承载人们对新人生活的祝愿。本馆以暖红色与团状纹样呈现喜庆气氛。各地婚俗并不相同，此处不将一种习俗推广为所有地区的共同传统。',tags:['婚庆意象','暖红色调','美好祝愿'],source:'中国非物质文化遗产网 · 油纸伞制作技艺',url:heritage},
+ {id:'scholar',name:'文人小伞',short:'主题设计：清瘦伞形，诗画意趣。',badge:'主题设计',ribs:16,length:1.35,rise:.1,shaft:2.4,pattern:6,tint:'#faf5de',description:'以小巧伞面、清瘦竹骨与雨竹纹样，表现题诗作画的审美意趣。伞面诗画有文化记述，但“文人小伞”在本馆是主题设计名称，不据此推定古代文人统一使用某一尺寸或骨数的伞。',tags:['小巧清瘦','雨竹纹样','诗画意趣'],source:'人民网 · 古代雨天“穿搭指南”',url:'https://culture.people.com.cn/n1/2019/0816/c1013-31299200-3.html'},
+ {id:'garden',name:'庭院大伞',short:'场景设计：宽大伞面，庭院遮阳。',badge:'场景设计',ribs:20,length:2.1,rise:.55,shaft:3.4,pattern:7,tint:'#fff0c6',description:'以庭院遮阳与停留场景为出发点，放大伞面尺度，增加弧度与骨架的视觉厚度。本馆用云雷纹构成稳重的装饰效果。这是用途导向的场景设计，不对应某一已考证的古代庭院伞制式。',tags:['宽大伞面','庭院场景','云雷纹样'],source:'项目展陈主题 · 形态为场景设计'}
+];
