@@ -11,6 +11,7 @@
 - `src/data.js`：伞种名称、形态参数、介绍、出处。
 - `src/umbrella.js`：参数化几何与 WebGL 渲染。720°为全方位展示的交互用语，使用四元数旋转，不限制水平/垂直转动。
 - `src/main.js`：页面与交互。
+- `experience.css`：已确认的赏伞页视觉改版，包含桌面三栏与手机纵向布局；独立于首页样式。
 - `assets/`：本项目生成的视觉素材。
 - `vendor/three.module.js`：本地 Three.js 依赖，浏览页面时不依赖外部 CDN。
 

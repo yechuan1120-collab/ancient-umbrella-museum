@@ -14,16 +14,16 @@ export function loadTextures(){
 const up=new THREE.Vector3(0,1,0);
 function rod(a,b,r,mat){
   const delta=new THREE.Vector3().subVectors(b,a);
-  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.85,delta.length(),6),mat);
+  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.85,delta.length(),10),mat);
   mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(up,delta.normalize());return mesh;
 }
 export function createUmbrella(spec,texture,amount=1){
   const group=new THREE.Group();
-  const wood=new THREE.MeshStandardMaterial({color:'#865329',roughness:.63});
-  const bamboo=new THREE.MeshStandardMaterial({color:'#be9153',roughness:.72});
+  const wood=new THREE.MeshStandardMaterial({color:'#85451e',roughness:.42});
+  const bamboo=new THREE.MeshStandardMaterial({color:'#ba7e38',roughness:.54});
   const dark=new THREE.MeshStandardMaterial({color:'#623e25',roughness:.7});
   const thread=new THREE.MeshStandardMaterial({color:'#b13b2c',roughness:.85});
-  const material=new THREE.MeshPhysicalMaterial({map:texture,color:spec.tint,side:THREE.DoubleSide,roughness:.8,metalness:0,transmission:.12,thickness:.07,transparent:false,emissive:'#bba16e',emissiveIntensity:.09});
+  const material=new THREE.MeshPhysicalMaterial({map:texture,color:spec.tint,side:THREE.DoubleSide,roughness:.72,metalness:0,transmission:.045,thickness:.035,transparent:false,sheen:.18,sheenColor:new THREE.Color('#ffe4ae'),emissive:'#d4a24e',emissiveIntensity:.055});
   const top=spec.shaft*.46, angle=.075+amount*1.28;
   const point=(t,theta,offset=0)=>{
     const radius=spec.length*t*Math.sin(angle);
@@ -33,8 +33,8 @@ export function createUmbrella(spec,texture,amount=1){
   const sectors=spec.ribs*4,rings=14,positions=[],uv=[],indices=[];
   for(let j=0;j<=rings;j++)for(let i=0;i<=sectors;i++){
     const t=j/rings,theta=i/sectors*Math.PI*2,p=point(t,theta);
-    // A small valley between each pair of ribs makes the paper folds visible when closed.
-    p.y-=Math.sin(i/4*Math.PI)**2*t*.028*(1-amount);
+    // The paper bows gently between ribs, retaining visible folds while opening.
+    p.y-=Math.sin(i/4*Math.PI)**2*t*(.014+.026*(1-amount));
     positions.push(p.x,p.y,p.z);uv.push(.5+Math.cos(theta)*t*.49,.5+Math.sin(theta)*t*.49);
   }
   for(let j=0;j<rings;j++)for(let i=0;i<sectors;i++){
@@ -54,6 +54,15 @@ export function createUmbrella(spec,texture,amount=1){
   group.add(rod(new THREE.Vector3(0,top-spec.shaft-.18,0),new THREE.Vector3(0,top-spec.shaft+.24,0),.065,wood));
   group.add(rod(new THREE.Vector3(0,collarY-.07,0),new THREE.Vector3(0,collarY+.07,0),.065,dark));
   group.add(rod(new THREE.Vector3(0,top-.065,0),new THREE.Vector3(0,top+.045,0),.075,wood));
+  // Turned bands add definition to the handle and sliding hub from the underside.
+  for(let i=0;i<8;i++){
+    const band=new THREE.Mesh(new THREE.TorusGeometry(.066,.004,5,24),dark);
+    band.rotation.x=Math.PI/2;band.position.y=top-spec.shaft-.15+i*.045;group.add(band);
+  }
+  for(const y of [collarY-.065,collarY+.065]){
+    const band=new THREE.Mesh(new THREE.TorusGeometry(.066,.008,6,24),bamboo);
+    band.rotation.x=Math.PI/2;band.position.y=y;group.add(band);
+  }
   const handleBottom=top-spec.shaft-.18;
   for(let i=0;i<6;i++)group.add(rod(new THREE.Vector3(.02*Math.cos(i),handleBottom, .02*Math.sin(i)),new THREE.Vector3(.045*Math.cos(i),handleBottom-.25,.045*Math.sin(i)),.008,thread));
   group.userData.canopyMaterial=material;
@@ -61,10 +70,10 @@ export function createUmbrella(spec,texture,amount=1){
 }
 function disposeModel(group){if(!group)return;const materials=new Set();group.traverse(o=>{o.geometry?.dispose();if(o.material)materials.add(o.material)});materials.forEach(m=>m.dispose());}
 function makeScene(){
-  const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight(0xfff7dc,0x8f7455,2.4));
-  const key=new THREE.DirectionalLight(0xffe4b1,3.3);key.position.set(3,5,4);scene.add(key);
+  const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight(0xfff7dc,0x9a7351,1.8));
+  const key=new THREE.DirectionalLight(0xffe4b1,2.8);key.position.set(3,5,4);scene.add(key);
   const rim=new THREE.DirectionalLight(0xffdfac,2.8);rim.position.set(-3,2,-4);scene.add(rim);
-  const fill=new THREE.DirectionalLight(0xffffff,.7);fill.position.set(-2,-3,3);scene.add(fill);return scene;
+  const fill=new THREE.DirectionalLight(0xfff2dc,1.65);fill.position.set(-2,-3,3);scene.add(fill);return scene;
 }
 export async function renderThumbnails(specs){
   const textures=await loadTextures();
@@ -76,11 +85,11 @@ export async function renderThumbnails(specs){
 }
 export async function createViewer(container,spec,pattern){
   const textures=await loadTextures(),renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0x000000,0);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;
-  const scene=makeScene(),camera=new THREE.PerspectiveCamera(39,1,.1,50);camera.position.set(0,.2,6.2);camera.lookAt(0,0,0);
-  const pivot=new THREE.Group();scene.add(pivot);let currentSpec=spec,currentPattern=pattern,currentAmount=1,targetAmount=1,auto=false,model;
-  const baseQuaternion=new THREE.Quaternion().setFromEuler(new THREE.Euler(.48,.1,-.42));pivot.quaternion.copy(baseQuaternion);
-  function rebuild(){const next=createUmbrella(currentSpec,textures[currentPattern],currentAmount);pivot.add(next);if(model){pivot.remove(model);disposeModel(model);}model=next;}
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0x000000,0);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+  const scene=makeScene(),camera=new THREE.PerspectiveCamera(39,1,.1,50);camera.position.set(0,.1,5.4);camera.lookAt(0,0,0);
+  const pivot=new THREE.Group();pivot.position.y=-.38;scene.add(pivot);let currentSpec=spec,currentPattern=pattern,currentAmount=1,targetAmount=1,auto=false,model;
+  const baseQuaternion=new THREE.Quaternion().setFromEuler(new THREE.Euler(-1,0,-.65,'ZYX'));pivot.quaternion.copy(baseQuaternion);
+  function rebuild(){const next=createUmbrella(currentSpec,textures[currentPattern],currentAmount);const fit=Math.max(currentSpec.length/1.7,currentSpec.shaft/2.8);next.scale.setScalar(1/fit);pivot.add(next);if(model){pivot.remove(model);disposeModel(model);}model=next;}
   rebuild();container.append(renderer.domElement);const canvas=renderer.domElement;canvas.tabIndex=0;canvas.setAttribute('aria-label','三维古伞：拖动或方向键自由旋转，加减键缩放');
   const ro=new ResizeObserver(()=>{const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(39/2))/Math.min(1,camera.aspect)));camera.updateProjectionMatrix();});ro.observe(container);
   const pointers=new Map();let pinch=0;
@@ -95,6 +104,6 @@ export async function createViewer(container,spec,pattern){
   let last=0,frame;
   function tick(time){frame=requestAnimationFrame(tick);if(document.hidden)return;const dt=Math.min((time-last)/1000,.05);last=time;if(Math.abs(currentAmount-targetAmount)>.001){currentAmount=THREE.MathUtils.lerp(currentAmount,targetAmount,Math.min(1,dt*9));if(Math.abs(currentAmount-targetAmount)<.002)currentAmount=targetAmount;rebuild();}if(auto&&!pointers.size){pivot.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(up,dt*.19));}renderer.render(scene,camera);}
   frame=requestAnimationFrame(tick);
-  return {setType(next){currentSpec=next;rebuild();},setPattern(index){currentPattern=index;model.userData.canopyMaterial.map=textures[index];model.userData.canopyMaterial.needsUpdate=true;},setOpen(value){targetAmount=value;},setAuto(value){auto=value;},reset(){pivot.quaternion.copy(baseQuaternion);camera.position.z=6.2;},dispose(){cancelAnimationFrame(frame);ro.disconnect();disposeModel(model);renderer.dispose();}};
+  return {setType(next){currentSpec=next;rebuild();},setPattern(index){currentPattern=index;model.userData.canopyMaterial.map=textures[index];model.userData.canopyMaterial.needsUpdate=true;},setOpen(value){targetAmount=value;},setAuto(value){auto=value;},reset(){pivot.quaternion.copy(baseQuaternion);camera.position.z=5.4;},dispose(){cancelAnimationFrame(frame);ro.disconnect();disposeModel(model);renderer.dispose();}};
 }
 

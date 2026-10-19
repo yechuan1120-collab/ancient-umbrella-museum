@@ -20,18 +20,18 @@ if($('#viewer')){
   $('#type-list').innerHTML=umbrellas.map((u,i)=>`<button class="type-button" data-type="${i}" aria-pressed="${i===current}"><span data-thumb="${i}" aria-hidden="true"><span class="swatch" style="${position(u.pattern)};width:42px"></span></span><span><strong>${u.name}</strong><small>${u.short}</small></span></button>`).join('');
   $('#pattern-grid').innerHTML=patterns.map((name,i)=>`<button class="pattern-button" data-pattern="${i}" aria-pressed="${i===pattern}" aria-label="切换${name}纹样"><span class="swatch" style="${position(i)}"></span><span>${name}</span></button>`).join('');
   function update(){
-    const u=umbrellas[current];$('#current-name').textContent=u.name+' · '+patterns[pattern];$('#culture-name').textContent=u.name;$('#culture-badge').textContent=u.badge;$('#culture-description').textContent=u.description;$('#culture-tags').innerHTML=u.tags.map(tag=>`<span>${tag}</span>`).join('');$('#culture-source').innerHTML=u.url?`资料来源：<a href="${u.url}" target="_blank" rel="noopener">${u.source} ↗</a>`:u.source;
+    const u=umbrellas[current];$('#current-name').textContent=u.name+' · '+patterns[pattern];$('#culture-name').textContent=u.name;$('#culture-badge').textContent=u.badge;$('#culture-description').textContent=u.description;$('#culture-tags').innerHTML=u.tags.map((tag,i)=>`<span><i aria-hidden="true">${['竹','▱','◈'][i]}</i>${tag}</span>`).join('');$('#culture-source').innerHTML=u.url?`资料来源：${u.source}　<a href="${u.url}" target="_blank" rel="noopener">查看来源 ↗</a>`:u.source;
     document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.type)===current)));document.querySelectorAll('[data-pattern]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.pattern)===pattern)));
   }
   update();fillThumbnails();
   $('#type-list').addEventListener('click',e=>{const b=e.target.closest('[data-type]');if(!b)return;current=Number(b.dataset.type);viewer?.setType(umbrellas[current]);const url=new URL(location.href);url.searchParams.set('umbrella',umbrellas[current].id);history.replaceState(null,'',url);update();});
   $('#pattern-grid').addEventListener('click',e=>{const b=e.target.closest('[data-pattern]');if(!b)return;pattern=Number(b.dataset.pattern);viewer?.setPattern(pattern);update();});
-  $('#openness').addEventListener('input',e=>{$('#open-value').value=e.target.value+'%';viewer?.setOpen(Number(e.target.value)/100);});
+  $('#openness').addEventListener('input',e=>{$('#open-value').value=e.target.value+'%';e.target.setAttribute('aria-valuetext',`展开 ${e.target.value}%`);viewer?.setOpen(Number(e.target.value)/100);});
   $('#reset').addEventListener('click',()=>viewer?.reset());
-  $('#auto-rotate').addEventListener('click',()=>{auto=!auto;viewer?.setAuto(auto);$('#auto-rotate').setAttribute('aria-pressed',String(auto));$('#auto-rotate').textContent=auto?'Ⅱ 暂停旋转':'▷ 自动旋转';});
+  $('#auto-rotate').addEventListener('click',()=>{auto=!auto;viewer?.setAuto(auto);$('#auto-rotate').setAttribute('aria-pressed',String(auto));$('#auto-rotate').textContent=auto?'Ⅱ 暂停旋转':'▶ 自动旋转';});
   if(!document.fullscreenEnabled)$('#fullscreen').hidden=true;
   $('#fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('#viewer').requestFullscreen();}catch{$('#fullscreen').title='当前浏览器不支持全屏展示';}});
-  document.addEventListener('fullscreenchange',()=>{$('#fullscreen').setAttribute('aria-label',document.fullscreenElement?'退出全屏':'全屏展示');});
-  try{const {createViewer}=await import('./umbrella.js');viewer=await createViewer($('#canvas-wrap'),umbrellas[current],pattern);viewer.setOpen(Number($('#openness').value)/100);viewer.setAuto(auto);$('#loading').remove();window.addEventListener('pagehide',()=>viewer.dispose(),{once:true});}
+  document.addEventListener('fullscreenchange',()=>{const active=Boolean(document.fullscreenElement);$('#fullscreen').setAttribute('aria-label',active?'退出全屏':'全屏展示');$('#fullscreen small').textContent=active?'退出全屏':'全屏';});
+  try{const {createViewer}=await import('./umbrella.js');viewer=await createViewer($('#canvas-wrap'),umbrellas[current],pattern);viewer.setType(umbrellas[current]);viewer.setPattern(pattern);viewer.setOpen(Number($('#openness').value)/100);viewer.setAuto(auto);$('#loading').remove();window.addEventListener('pagehide',()=>viewer.dispose(),{once:true});}
   catch(error){$('#loading').textContent='三维展台暂时无法加载，请使用支持 WebGL 的浏览器后刷新。伞种介绍与纹样仍可浏览。';$('#loading').classList.add('error');for(const id of ['openness','auto-rotate','reset'])$('#'+id).disabled=true;console.error(error);}
 }
