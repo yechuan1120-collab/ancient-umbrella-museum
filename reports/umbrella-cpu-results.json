@@ -1,0 +1,50 @@
+{
+  "metric": "CPU model update only; no browser, WebGL, GPU or rAF included",
+  "conditions": {
+    "runtime": "v24.22.3",
+    "cpu": "AMD Ryzen 7 5800H with Radeon Graphics         ",
+    "type": "川渝油纸伞",
+    "texture": null,
+    "sequence": "ABBA",
+    "warmupPerRun": 120,
+    "samplesPerRun": 600,
+    "trajectory": "(1+cos(frame/60*2*PI))/2"
+  },
+  "before": {
+    "mean": 3.992600166666675,
+    "p50": 3.872599999999693,
+    "p95": 4.912000000000035
+  },
+  "after": {
+    "mean": 0.40741666666667015,
+    "p50": 0.39629999999988286,
+    "p95": 0.4657999999999447
+  },
+  "runs": [
+    {
+      "mode": "before",
+      "mean": 4.051030166666674,
+      "p50": 3.91719999999998,
+      "p95": 5.035499999999956
+    },
+    {
+      "mode": "after",
+      "mean": 0.38939866666667283,
+      "p50": 0.3809999999998581,
+      "p95": 0.42849999999998545
+    },
+    {
+      "mode": "after",
+      "mean": 0.42543466666666746,
+      "p50": 0.42499999999972715,
+      "p95": 0.4744999999998072
+    },
+    {
+      "mode": "before",
+      "mean": 3.9341701666666675,
+      "p50": 3.8036000000001877,
+      "p95": 4.791299999999865
+    }
+  ],
+  "meanReductionPercent": 89.79570581426859
+}
